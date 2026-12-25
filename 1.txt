@@ -1,160 +1,331 @@
 
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SHINE BATH Billing Software</title>
 <style>
-body{margin:0;background:#f1f5f8;font-family:Arial;color:#183247}
-header{background:#123047;color:white;padding:20px}
-main{max-width:1000px;margin:auto;padding:15px}
-.card{background:white;padding:18px;border-radius:12px;margin:15px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-input,select{width:100%;padding:11px;border:1px solid #ccd5dc;border-radius:6px}
-label{display:block;margin:10px 0 5px}
-button{padding:11px 16px;background:#087e8b;color:white;border:0;border-radius:7px;margin:5px;cursor:pointer}
-table{width:100%;border-collapse:collapse;margin-top:15px}
-td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}
-.total{text-align:right;font-size:21px;font-weight:bold}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#202b3c}
+header{background:#12365a;color:white;padding:18px;text-align:center}
+header h1{margin:0;font-size:25px}
+header p{margin:6px 0 0;font-size:13px}
+nav{display:flex;flex-wrap:wrap;gap:7px;padding:12px;background:white;justify-content:center}
+button{border:0;padding:10px 15px;border-radius:6px;background:#1769aa;color:white;cursor:pointer}
+button:hover{opacity:.9}
+nav button{background:#12365a}
+main{max-width:1100px;margin:18px auto;padding:12px}
+.panel{background:white;padding:18px;border-radius:10px;margin-bottom:16px;box-shadow:0 2px 8px #00000010}
+h2{margin-top:0;color:#12365a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+input,select{width:100%;padding:10px;border:1px solid #ccd3dc;border-radius:5px;margin:5px 0 12px}
+label{font-size:13px;font-weight:bold}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{border:1px solid #dce1e8;padding:9px;text-align:left;font-size:13px}
+th{background:#edf3f8}
+.right{text-align:right}
 .hidden{display:none}
-@media print{header,nav,.no-print{display:none}}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.danger{background:#bd3030}
+.green{background:#16834a}
+.total{font-size:18px;font-weight:bold;text-align:right;margin-top:12px}
+.small{font-size:12px;color:#657184}
+@media(max-width:600px){
+ main{padding:7px}
+ .panel{padding:12px}
+ table{font-size:11px}
+ th,td{padding:6px}
+}
+@media print{
+ body{background:white}
+ header,nav,.no-print,.actions{display:none!important}
+ main{margin:0;padding:0;max-width:none}
+ .panel{box-shadow:none;border:0}
+ #invoicePrint{display:block!important}
+}
 </style>
 </head>
 <body>
+
 <header>
 <h1>SHINE BATH</h1>
-<p>Billing & Inventory Management</p>
+<p>Billing & Inventory Management Software</p>
 </header>
-<main>
+
 <nav class="no-print">
-<button onclick="show('bill')">New Bill</button>
-<button onclick="show('products')">Products</button>
-<button onclick="show('customers')">Customers</button>
-<button onclick="show('reports')">Reports</button>
+<button onclick="showPage('billing')">New Bill</button>
+<button onclick="showPage('products')">Products</button>
+<button onclick="showPage('customers')">Customers</button>
+<button onclick="showPage('reports')">Sales Reports</button>
+<button onclick="showPage('settings')">Company Details</button>
 </nav>
 
-<section id="bill" class="card">
-<h2>GST TAX INVOICE</h2>
+<main>
+
+<section id="billing" class="page">
+<div class="panel">
+<h2>GST Tax Invoice</h2>
 <div class="grid">
-<div><label>Invoice Number</label><input id="inv" placeholder="SB-001"></div>
-<div><label>Date</label><input id="date" type="date"></div>
-<div><label>Customer Name</label><input id="customer"></div>
-<div><label>Mobile</label><input id="mobile"></div>
-</div>
-<h3>Add Product</h3>
-<div class="grid">
-<div><label>Product Name</label><input id="product"></div>
-<div><label>Quantity</label><input id="qty" type="number" value="1"></div>
-<div><label>Rate ₹</label><input id="rate" type="number" value="0"></div>
-<div><label>GST</label>
-<select id="gst">
-<option value="0">0%</option>
-<option value="5">5%</option>
-<option value="12">12%</option>
-<option value="18" selected>18%</option>
+<div><label>Invoice Number</label><input id="invoiceNo" readonly></div>
+<div><label>Invoice Date</label><input type="date" id="billDate"></div>
+<div><label>Customer Name</label><input id="customerName" list="customerOptions" placeholder="Customer name"><datalist id="customerOptions"></datalist></div>
+<div><label>Mobile Number</label><input id="customerMobile" placeholder="Mobile number"></div>
+<div><label>Customer State</label>
+<select id="customerState">
+<option value="Rajasthan">Rajasthan</option>
+<option value="Other">Other State</option>
 </select></div>
 </div>
-<button class="no-print" onclick="addItem()">Add Item</button>
-<table>
-<thead><tr><th>Product</th><th>Qty</th><th>Rate</th><th>GST</th><th>Total</th></tr></thead>
-<tbody id="items"></tbody>
-</table>
-<div class="total">
-Taxable ₹<span id="taxable">0.00</span><br>
-GST ₹<span id="tax">0.00</span><br>
-Grand Total ₹<span id="grand">0.00</span>
+<hr>
+<h3>Add Product</h3>
+<div class="grid">
+<div><label>Select Product</label><select id="productSelect" onchange="selectProduct()"><option value="">Select Product</option></select></div>
+<div><label>Product Name</label><input id="itemName" placeholder="Product name"></div>
+<div><label>Quantity</label><input type="number" id="itemQty" value="1" min="1"></div>
+<div><label>Rate (before GST)</label><input type="number" id="itemRate" min="0" step="0.01"></div>
+<div><label>GST Rate</label>
+<select id="itemGst">
+<option value="0">0%</option><option value="5">5%</option>
+<option value="12">12%</option><option value="18" selected>18%</option>
+</select></div>
 </div>
-<button class="no-print" onclick="saveBill()">Save Bill</button>
-<button class="no-print" onclick="window.print()">Print / PDF</button>
+<div class="actions no-print">
+<button onclick="addItem()">+ Add Item</button>
+</div>
+<table>
+<thead><tr><th>Product</th><th>Qty</th><th>Rate</th><th>GST</th><th>Amount</th><th class="no-print">Action</th></tr></thead>
+<tbody id="billItems"></tbody>
+</table>
+<div id="billTotals" class="total">Total: ₹0.00</div>
+<div class="actions no-print">
+<button class="green" onclick="saveBill()">Save Bill</button>
+<button onclick="printBill()">Print / Save PDF</button>
+<button class="danger" onclick="clearBill()">Clear Bill</button>
+</div>
+</div>
+
+<div class="panel hidden" id="invoicePrint">
+<div style="text-align:center">
+<h2>SHINE BATH</h2>
+<h3>TAX INVOICE</h3>
+<p>Shine Bath Distributors</p>
+<p>At Khasra No. 151/148, Shop No. 10 DL Market,<br>
+Jaisinghpura Road, Bhankrota Jaipur - 302026</p>
+<p>GSTIN: 08KPWPS2156J1ZU | Rajasthan</p>
+</div>
+<hr>
+<div id="printCustomer"></div>
+<table>
+<thead><tr><th>Product</th><th>Qty</th><th>Rate</th><th>Taxable Value</th><th>GST</th><th>Total</th></tr></thead>
+<tbody id="printItems"></tbody>
+</table>
+<div id="printTotals"></div>
+<p style="margin-top:35px;text-align:right">Authorized Signatory<br><b>SHINE BATH</b></p>
+</div>
 </section>
 
-<section id="products" class="card hidden">
-<h2>Products</h2>
+<section id="products" class="page hidden">
+<div class="panel">
+<h2>Product Master</h2>
 <div class="grid">
-<div><label>Code</label><input id="code"></div>
-<div><label>Name</label><input id="pname"></div>
-<div><label>MRP</label><input id="mrp" type="number"></div>
-<div><label>GST</label><select id="pgst"><option>0</option><option>5</option><option>12</option><option>18</option></select></div>
+<div><label>Product Code</label><input id="pCode" placeholder="Product code"></div>
+<div><label>Product Name</label><input id="pName" placeholder="Product name"></div>
+<div><label>Rate (before GST)</label><input id="pRate" type="number" min="0" step="0.01"></div>
+<div><label>GST Rate</label><select id="pGst"><option>0</option><option>5</option><option>12</option><option selected>18</option></select></div>
+<div><label>HSN Code</label><input id="pHsn" placeholder="HSN code"></div>
 </div>
 <button onclick="addProduct()">Save Product</button>
-<div id="plist"></div>
+<p class="small">Products are stored in this browser. You can add up to 500 products.</p>
+<table><thead><tr><th>Code</th><th>Product</th><th>Rate</th><th>GST</th><th>HSN</th><th>Action</th></tr></thead><tbody id="productRows"></tbody></table>
+</div>
 </section>
 
-<section id="customers" class="card hidden">
-<h2>Customers</h2>
-<label>Name</label><input id="cname">
-<label>Mobile</label><input id="cmobile">
+<section id="customers" class="page hidden">
+<div class="panel">
+<h2>Customer Master</h2>
+<div class="grid">
+<div><label>Customer Name</label><input id="cName"></div>
+<div><label>Mobile Number</label><input id="cMobile"></div>
+<div><label>Address</label><input id="cAddress"></div>
+</div>
 <button onclick="addCustomer()">Save Customer</button>
-<div id="clist"></div>
+<table><thead><tr><th>Name</th><th>Mobile</th><th>Address</th><th>Action</th></tr></thead><tbody id="customerRows"></tbody></table>
+</div>
 </section>
 
-<section id="reports" class="card hidden">
+<section id="reports" class="page hidden">
+<div class="panel">
 <h2>Sales Reports</h2>
-<div id="report"></div>
+<div class="grid">
+<div><h3>Total Bills</h3><h2 id="reportCount">0</h2></div>
+<div><h3>Total Sales</h3><h2 id="reportSales">₹0.00</h2></div>
+</div>
+<table><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Total</th><th>Action</th></tr></thead><tbody id="billRows"></tbody></table>
+</div>
 </section>
+
+<section id="settings" class="page hidden">
+<div class="panel">
+<h2>Company Details</h2>
+<label>Business Name</label><input value="Shine Bath Distributors" readonly>
+<label>GSTIN</label><input value="08KPWPS2156J1ZU" readonly>
+<label>Address</label><input value="At Khasra No. 151/148, Shop No. 10 DL Market, Jaisinghpura Road, Bhankrota Jaipur - 302026" readonly>
+<label>State</label><input value="Rajasthan" readonly>
+<p class="small">Company details are currently set in this software's invoice template.</p>
+</div>
+</section>
+
 </main>
 
 <script>
-let cart=[];
-document.getElementById('date').value=new Date().toISOString().slice(0,10);
-function show(id){
-['bill','products','customers','reports'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));
-if(id==='products')renderProducts();
-if(id==='customers')renderCustomers();
-if(id==='reports')renderReports();
+const KEY='shineBathBillingV2';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"products":[],"customers":[],"bills":[]}');
+let items=[];
+
+function saveDB(){localStorage.setItem(KEY,JSON.stringify(db))}
+function money(n){return '₹'+Number(n||0).toFixed(2)}
+function showPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+ if(id==='reports')renderReports();
 }
-function addItem(){
-let name=document.getElementById('product').value;
-let qty=+document.getElementById('qty').value;
-let rate=+document.getElementById('rate').value;
-let gst=+document.getElementById('gst').value;
-if(!name||qty<=0||rate<0){alert('Details भरें');return;}
-let taxable=qty*rate,tax=taxable*gst/100;
-cart.push({name,qty,rate,gst,taxable,tax,total:taxable+tax});
-renderCart();
+function nextInvoice(){
+ let n=Number(localStorage.getItem('shineInvoiceNo')||0)+1;
+ return 'SB-'+String(n).padStart(4,'0');
 }
-function renderCart(){
-document.getElementById('items').innerHTML=cart.map(x=>'<tr><td>'+safe(x.name)+'</td><td>'+x.qty+'</td><td>'+x.rate.toFixed(2)+'</td><td>'+x.gst+'%</td><td>'+x.total.toFixed(2)+'</td></tr>').join('');
-let a=cart.reduce((s,x)=>s+x.taxable,0),t=cart.reduce((s,x)=>s+x.tax,0);
-document.getElementById('taxable').textContent=a.toFixed(2);
-document.getElementById('tax').textContent=t.toFixed(2);
-document.getElementById('grand').textContent=(a+t).toFixed(2);
-}
-function saveBill(){
-if(!cart.length){alert('पहले Product जोड़ें');return;}
-let a=JSON.parse(localStorage.getItem('bills')||'[]');
-a.push({inv:document.getElementById('inv').value||'SB-'+(a.length+1),date:document.getElementById('date').value,customer:document.getElementById('customer').value,total:cart.reduce((s,x)=>s+x.total,0),items:cart});
-localStorage.setItem('bills',JSON.stringify(a));
-alert('Bill इस कंप्यूटर में Save हो गया');
-cart=[];renderCart();
+function init(){
+ document.getElementById('invoiceNo').value=nextInvoice();
+ document.getElementById('billDate').value=new Date().toISOString().slice(0,10);
+ renderProducts();renderCustomers();renderItems();
 }
 function addProduct(){
-let p={code:document.getElementById('code').value,name:document.getElementById('pname').value,mrp:document.getElementById('mrp').value,gst:document.getElementById('pgst').value};
-if(!p.name){alert('Product Name भरें');return;}
-let a=JSON.parse(localStorage.getItem('products')||'[]');a.push(p);
-localStorage.setItem('products',JSON.stringify(a));renderProducts();
+ let name=document.getElementById('pName').value.trim();
+ let rate=Number(document.getElementById('pRate').value);
+ if(!name||rate<0||!document.getElementById('pRate').value){alert('Product name and rate enter karein');return}
+ if(db.products.length>=500){alert('Maximum 500 products allowed');return}
+ db.products.push({
+ code:document.getElementById('pCode').value.trim(),
+ name,rate,gst:Number(document.getElementById('pGst').value),
+ hsn:document.getElementById('pHsn').value.trim()
+ });
+ saveDB();renderProducts();
+ ['pCode','pName','pRate','pHsn'].forEach(id=>document.getElementById(id).value='');
+ alert('Product saved');
 }
 function renderProducts(){
-let a=JSON.parse(localStorage.getItem('products')||'[]');
-document.getElementById('plist').innerHTML='<table><tr><th>Code</th><th>Name</th><th>MRP</th><th>GST</th></tr>'+a.map(p=>'<tr><td>'+safe(p.code)+'</td><td>'+safe(p.name)+'</td><td>'+safe(p.mrp)+'</td><td>'+safe(p.gst)+'%</td></tr>').join('')+'</table>';
+ let rows=document.getElementById('productRows');
+ rows.innerHTML=db.products.map((p,i)=>`<tr><td>${esc(p.code)}</td><td>${esc(p.name)}</td><td>${money(p.rate)}</td><td>${p.gst}%</td><td>${esc(p.hsn)}</td><td><button class="danger" onclick="deleteProduct(${i})">Delete</button></td></tr>`).join('');
+ document.getElementById('productSelect').innerHTML='<option value="">Select Product</option>'+db.products.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('');
 }
+function deleteProduct(i){if(confirm('Delete product?')){db.products.splice(i,1);saveDB();renderProducts()}}
+function selectProduct(){
+ let p=db.products[Number(document.getElementById('productSelect').value)];
+ if(!p)return;
+ document.getElementById('itemName').value=p.name;
+ document.getElementById('itemRate').value=p.rate;
+ document.getElementById('itemGst').value=p.gst;
+}
+function addItem(){
+ let name=document.getElementById('itemName').value.trim();
+ let qty=Number(document.getElementById('itemQty').value);
+ let rate=Number(document.getElementById('itemRate').value);
+ let gst=Number(document.getElementById('itemGst').value);
+ if(!name||qty<=0||rate<0||!document.getElementById('itemRate').value){alert('Product, quantity and rate check karein');return}
+ items.push({name,qty,rate,gst});
+ renderItems();
+ document.getElementById('itemName').value='';
+ document.getElementById('itemRate').value='';
+ document.getElementById('itemQty').value=1;
+ document.getElementById('productSelect').value='';
+}
+function calculations(){
+ let subtotal=0,tax=0;
+ items.forEach(x=>{subtotal+=x.qty*x.rate;tax+=x.qty*x.rate*x.gst/100});
+ return {subtotal,tax,total:subtotal+tax};
+}
+function renderItems(){
+ document.getElementById('billItems').innerHTML=items.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.rate)}</td><td>${x.gst}%</td><td>${money(x.qty*x.rate*(1+x.gst/100))}</td><td class="no-print"><button class="danger" onclick="removeItem(${i})">X</button></td></tr>`).join('');
+ let t=calculations();
+ let intra=document.getElementById('customerState').value==='Rajasthan';
+ document.getElementById('billTotals').innerHTML=
+ `Taxable Amount: ${money(t.subtotal)}<br>`+
+ (intra?`CGST: ${money(t.tax/2)}<br>SGST: ${money(t.tax/2)}<br>`:`IGST: ${money(t.tax)}<br>`)
+ +`Grand Total: ${money(t.total)}`;
+}
+function removeItem(i){items.splice(i,1);renderItems()}
 function addCustomer(){
-let c={name:document.getElementById('cname').value,mobile:document.getElementById('cmobile').value};
-if(!c.name){alert('Name भरें');return;}
-let a=JSON.parse(localStorage.getItem('customers')||'[]');a.push(c);
-localStorage.setItem('customers',JSON.stringify(a));renderCustomers();
+ let name=document.getElementById('cName').value.trim();
+ if(!name){alert('Customer name enter karein');return}
+ db.customers.push({name,mobile:document.getElementById('cMobile').value.trim(),address:document.getElementById('cAddress').value.trim()});
+ saveDB();renderCustomers();
+ ['cName','cMobile','cAddress'].forEach(id=>document.getElementById(id).value='');
+ alert('Customer saved');
 }
 function renderCustomers(){
-let a=JSON.parse(localStorage.getItem('customers')||'[]');
-document.getElementById('clist').innerHTML=a.map(c=>'<p>'+safe(c.name)+' - '+safe(c.mobile)+'</p>').join('');
+ document.getElementById('customerRows').innerHTML=db.customers.map((c,i)=>`<tr><td>${esc(c.name)}</td><td>${esc(c.mobile)}</td><td>${esc(c.address)}</td><td><button class="danger" onclick="deleteCustomer(${i})">Delete</button></td></tr>`).join('');
+ document.getElementById('customerOptions').innerHTML=db.customers.map(c=>`<option value="${esc(c.name)}"></option>`).join('');
+}
+function deleteCustomer(i){if(confirm('Delete customer?')){db.customers.splice(i,1);saveDB();renderCustomers()}}
+function saveBill(){
+ if(!items.length){alert('Bill mein product add karein');return}
+ let t=calculations();
+ let bill={
+ no:document.getElementById('invoiceNo').value,
+ date:document.getElementById('billDate').value,
+ customer:document.getElementById('customerName').value.trim()||'Cash Customer',
+ mobile:document.getElementById('customerMobile').value.trim(),
+ state:document.getElementById('customerState').value,
+ items:JSON.parse(JSON.stringify(items)),
+ subtotal:t.subtotal,tax:t.tax,total:t.total
+ };
+ db.bills.push(bill);saveDB();
+ localStorage.setItem('shineInvoiceNo',Number(localStorage.getItem('shineInvoiceNo')||0)+1);
+ alert('Bill saved successfully');
+ preparePrint(bill);
+ clearBill(false);
+ renderReports();
+}
+function preparePrint(b){
+ let intra=b.state==='Rajasthan';
+ document.getElementById('printCustomer').innerHTML=
+ `<p><b>Invoice:</b> ${esc(b.no)} &nbsp; <b>Date:</b> ${esc(b.date)}</p>
+ <p><b>Customer:</b> ${esc(b.customer)}<br><b>Mobile:</b> ${esc(b.mobile)}<br><b>State:</b> ${esc(b.state)}</p>`;
+ document.getElementById('printItems').innerHTML=b.items.map(x=>{
+ let taxable=x.qty*x.rate,tax=taxable*x.gst/100;
+ return `<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.rate)}</td><td>${money(taxable)}</td><td>${x.gst}% (${money(tax)})</td><td>${money(taxable+tax)}</td></tr>`;
+ }).join('');
+ document.getElementById('printTotals').innerHTML=
+ `<h3 style="text-align:right">Taxable Amount: ${money(b.subtotal)}<br>`+
+ (intra?`CGST: ${money(b.tax/2)}<br>SGST: ${money(b.tax/2)}<br>`:`IGST: ${money(b.tax)}<br>`)
+ +`Grand Total: ${money(b.total)}</h3>`;
+}
+function printBill(){
+ if(!items.length){alert('Print karne se pehle product add karein');return}
+ let t=calculations();
+ let b={no:document.getElementById('invoiceNo').value,date:document.getElementById('billDate').value,customer:document.getElementById('customerName').value||'Cash Customer',mobile:document.getElementById('customerMobile').value,state:document.getElementById('customerState').value,items,subtotal:t.subtotal,tax:t.tax,total:t.total};
+ preparePrint(b);
+ document.getElementById('invoicePrint').classList.remove('hidden');
+ window.print();
+ document.getElementById('invoicePrint').classList.add('hidden');
+}
+function clearBill(reset=true){
+ items=[];renderItems();
+ document.getElementById('customerName').value='';
+ document.getElementById('customerMobile').value='';
+ document.getElementById('customerState').value='Rajasthan';
+ if(reset){document.getElementById('invoiceNo').value=nextInvoice();document.getElementById('billDate').value=new Date().toISOString().slice(0,10)}
 }
 function renderReports(){
-let a=JSON.parse(localStorage.getItem('bills')||'[]');
-let total=a.reduce((s,b)=>s+b.total,0);
-document.getElementById('report').innerHTML='Total Bills: '+a.length+'<br>Total Sales: ₹'+total.toFixed(2);
+ document.getElementById('reportCount').textContent=db.bills.length;
+ document.getElementById('reportSales').textContent=money(db.bills.reduce((s,b)=>s+b.total,0));
+ document.getElementById('billRows').innerHTML=db.bills.map((b,i)=>`<tr><td>${esc(b.no)}</td><td>${esc(b.date)}</td><td>${esc(b.customer)}</td><td>${money(b.total)}</td><td><button onclick="reprint(${i})">Print</button> <button class="danger" onclick="deleteBill(${i})">Delete</button></td></tr>`).join('');
 }
-function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function reprint(i){preparePrint(db.bills[i]);document.getElementById('invoicePrint').classList.remove('hidden');window.print();document.getElementById('invoicePrint').classList.add('hidden')}
+function deleteBill(i){if(confirm('Delete this bill?')){db.bills.splice(i,1);saveDB();renderReports()}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('customerState').addEventListener('change',renderItems);
+init();
 </script>
 </body>
 </html>
